@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Particles Hero Section</title>
+    <style>
+        /*
+         * Note for WordPress integration:
+         * For the best results, place the HTML widget in a full-width section of your page builder.
+         * The hero section will take up the full height of the viewport (100vh).
+         */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: #0a0a2a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-family: sans-serif; /* Scoped font family */
+            overflow: hidden; /* Prevent canvas from overflowing */
+        }
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        h1 {
+            font-size: 4rem;
+            margin: 0;
+        }
+        p {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <canvas id="particle-canvas"></canvas>
+        <div class="hero-content">
+            <h1>Welcome to the Future of Medicine</h1>
+            <p>Innovating for a Healthier Tomorrow</p>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const numParticles = 300;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+                this.z = Math.random() * 2 + 1; // Depth for blur effect
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.radius = 2.5 / this.z;
+                this.targetX = null;
+                this.targetY = null;
+            }
+
+            update() {
+                if (this.targetX !== null && this.targetY !== null) {
+                    // Move towards target
+                    const dx = this.targetX - this.x;
+                    const dy = this.targetY - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const speed = 5;
+                    if (dist > 1) {
+                        this.x += (dx / dist) * speed;
+                        this.y += (dy / dist) * speed;
+                    } else {
+                        this.x = this.targetX;
+                        this.y = this.targetY;
+                    }
+                } else {
+                    // Standard movement
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 123, 255, ${1 / this.z})`;
+                ctx.filter = `blur(${3 / this.z}px)`; // Closer particles are more blurry
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        // Shape/Word formation
+        const formations = {
+            heart: [
+                {x: 0, y: -0.5}, {x: 0.2, y: -0.8}, {x: 0.5, y: -0.8}, {x: 0.8, y: -0.5},
+                {x: 0.8, y: -0.2}, {x: 0.5, y: 0.1}, {x: 0, y: 0.5}, {x: -0.5, y: 0.1},
+                {x: -0.8, y: -0.2}, {x: -0.8, y: -0.5}, {x: -0.5, y: -0.8}, {x: -0.2, y: -0.8},
+            ],
+            dna: [
+                {x: 0, y: -1}, {x: 0.2, y: -0.8}, {x: -0.2, y: -0.6}, {x: 0.2, y: -0.4},
+                {x: -0.2, y: -0.2}, {x: 0.2, y: 0}, {x: -0.2, y: 0.2}, {x: 0.2, y: 0.4},
+                {x: -0.2, y: 0.6}, {x: 0.2, y: 0.8}, {x: 0, y: 1}
+            ],
+            care: [
+                // C
+                {x: -1, y: 0.5}, {x: -0.8, y: 0.8}, {x: -0.5, y: 1}, {x: -0.2, y: 0.8}, {x: 0, y: 0.5},
+                {x: -1, y: -0.5}, {x: -0.8, y: -0.8}, {x: -0.5, y: -1}, {x: -0.2, y: -0.8}, {x: 0, y: -0.5},
+                // A
+                {x: 0.2, y: -1}, {x: 0.5, y: 1}, {x: 0.8, y: -1}, {x: 0.35, y: 0}, {x: 0.65, y: 0},
+                // R
+                {x: 1, y: -1}, {x: 1, y: 1}, {x: 1, y: 0}, {x: 1.2, y: 1}, {x: 1.5, y: 0.8}, {x: 1.5, y: 0.2}, {x: 1.2, y: 0}, {x: 1.5, y: -1},
+                // E
+                {x: 1.7, y: 1}, {x: 1.7, y: -1}, {x: 2, y: 1}, {x: 1.7, y: 0}, {x: 2, y: 0}, {x: 1.7, y: -1}, {x: 2, y: -1}
+            ]
+        };
+
+        let currentFormation = null;
+
+        function setFormation(shape) {
+            currentFormation = shape;
+            const shapePoints = formations[shape];
+            const boundingBox = shapePoints.reduce((box, p) => {
+                return {
+                    minX: Math.min(box.minX, p.x),
+                    maxX: Math.max(box.maxX, p.x),
+                    minY: Math.min(box.minY, p.y),
+                    maxY: Math.max(box.maxY, p.y),
+                };
+            }, {minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity});
+
+            const shapeWidth = boundingBox.maxX - boundingBox.minX;
+            const shapeHeight = boundingBox.maxY - boundingBox.minY;
+            const scale = Math.min(canvas.width / (shapeWidth + 2), canvas.height / (shapeHeight + 2)) * 0.5;
+
+            for (let i = 0; i < particles.length; i++) {
+                if (i < shapePoints.length * 10) { // use more particles for denser shapes
+                    const p = shapePoints[Math.floor(i / 10) % shapePoints.length];
+                    particles[i].targetX = canvas.width / 2 + p.x * scale + (Math.random() - 0.5) * 20;
+                    particles[i].targetY = canvas.height / 2 + p.y * scale + (Math.random() - 0.5) * 20;
+                } else {
+                    particles[i].targetX = null;
+                    particles[i].targetY = null;
+                }
+            }
+        }
+
+        function releaseFormation() {
+            currentFormation = null;
+            particles.forEach(p => {
+                p.targetX = null;
+                p.targetY = null;
+            });
+        }
+
+        const formationCycle = [null, 'heart', null, 'dna', null, 'care'];
+        let cycleIndex = 0;
+
+        setInterval(() => {
+            cycleIndex = (cycleIndex + 1) % formationCycle.length;
+            const nextFormation = formationCycle[cycleIndex];
+            if (nextFormation) {
+                setFormation(nextFormation);
+            } else {
+                releaseFormation();
+            }
+        }, 8000);
+
+    </script>
+</body>
+</html>
